@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Living Gradients</string>
+    <string name="description">Slow-moving gradients in glass, smoke, metal, thread and more.</string>
+    <string name="tab_color">Color</string>
+    <string name="tab_shape">Shape</string>
+    <string name="tab_surface">Surface</string>
+    <string-array name="families">
+        <item>Monochromatic</item>
+        <item>Analogous</item>
+        <item>Complementary</item>
+        <item>Accent</item>
+        <item>Heritage</item>
+        <item>Carnival</item>
+        <item>Harbor</item>
+        <item>Rosewood</item>
+        <item>Neon</item>
+        <item>Varsity</item>
+        <item>Driftwood</item>
+    </string-array>
+    <string-array name="shapes">
+        <item>Linear</item>
+        <item>Radial</item>
+        <item>Mesh</item>
+        <item>Ribbon</item>
+    </string-array>
+    <string-array name="surfaces">
+        <item>Ribbed glass</item>
+        <item>Smoke</item>
+        <item>Liquid metal</item>
+        <item>Halftone</item>
+        <item>Dither</item>
+        <item>Pixel</item>
+        <item>Thread</item>
+        <item>Grain</item>
+        <item>Silk</item>
+        <item>Clean</item>
+    </string-array>
+    <string-array name="color_names">
+        <item>Background color</item>
+        <item>Color 1</item>
+        <item>Color 2</item>
+        <item>Color 3</item>
+        <item>Color 4</item>
+    </string-array>
+    <string name="hue">Hue</string>
+    <string name="saturation">Saturation</string>
+    <string name="brightness">Brightness</string>
+    <string name="size">Size</string>
+    <string name="speed">Speed</string>
+    <string name="texture">Texture</string>
+    <string name="undo">Undo</string>
+    <string name="shuffle">Shuffle</string>
+    <string name="set_wallpaper">Set wallpaper</string>
+    <string name="hide">Hide controls</string>
+    <string name="show">Show controls</string>
+    <string name="unsupported">This device doesn\'t support live wallpapers.</string>
+</resources>
