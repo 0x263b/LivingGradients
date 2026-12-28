@@ -14,9 +14,13 @@ internal data class Style(
     val family: Int,
     val shape: Int,
     val surface: Int,
+    /** Size of the shape. */
     val size: Int,
     val speed: Int,
+    /** Strength of the surface. */
     val texture: Int,
+    /** Size of the surface's pattern: its ribs, dots, pixels, threads or folds. */
+    val pattern: Int,
     /** Background, then colors 1 to 4. */
     val colors: List<Int>,
 ) {
@@ -27,6 +31,7 @@ internal data class Style(
         putInt("size", size)
         putInt("speed", speed)
         putInt("texture", texture)
+        putInt("pattern", pattern)
         colors.forEachIndexed { i, color -> putInt("$COLOR$i", color) }
     }.apply()
 
@@ -41,6 +46,7 @@ internal data class Style(
             shape = random.nextInt(SHAPES),
             size = random.nextInt(35, 71),
             texture = random.nextInt(35, 71),
+            pattern = random.nextInt(35, 71),
             colors = if (newFamily < TURNABLE) families[newFamily].map { OkLab.turnHue(it, angle) } else families[newFamily],
         )
     }
@@ -70,7 +76,7 @@ internal data class Style(
             palette(0x463F3A, 0x8A817C, 0xBCB8B1, 0xF4F3EE, 0xE0AFA0),
         )
 
-        val default = Style(family = 2, shape = 3, surface = 1, size = 50, speed = 50, texture = 50, colors = families[2])
+        val default = Style(family = 2, shape = 3, surface = 1, size = 50, speed = 50, texture = 50, pattern = 50, colors = families[2])
 
         fun open(context: Context): SharedPreferences =
             context.getSharedPreferences("style", Context.MODE_PRIVATE)
@@ -82,6 +88,7 @@ internal data class Style(
             size = prefs.getInt("size", default.size),
             speed = prefs.getInt("speed", default.speed),
             texture = prefs.getInt("texture", default.texture),
+            pattern = prefs.getInt("pattern", default.pattern),
             colors = default.colors.mapIndexed { i, color -> prefs.getInt("$COLOR$i", color) },
         )
 

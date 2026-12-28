@@ -8,7 +8,8 @@ precision highp float;
 precision highp int;
 
 uniform vec2 u_res;     // size of the picture, in pixels
-uniform float u_unit;   // pixels per dp, for the patterns
+uniform float u_unit;   // pixels per dp times the pattern size, for patterns measured in pixels
+uniform float u_pattern; // pattern size alone, 1 = normal, for the smooth surfaces
 uniform float u_phase;  // time
 uniform float u_size;   // 1 = normal
 uniform float u_tex;    // surface strength, 1 = normal
@@ -152,18 +153,18 @@ vec3 surface(vec2 px, vec2 p, float scale) {
     return c;
 
 #elif SURFACE == 1 // smoke
-    vec2 q = p * 2.1 + drift(5.0);
+    vec2 q = p * 2.1 / u_pattern + drift(5.0);
     vec2 curl = vec2(fbm(q), fbm(q + vec2(5.2, 1.3))) - 0.5;
     vec2 fold = vec2(fbm(q * 1.3 + curl * 3.4 + 3.1 - drift(3.0)), fbm(q * 1.3 + curl * 3.4 + 9.7)) - 0.5;
-    vec3 c = field(p + (curl * 0.38 + fold * 0.42) * u_tex);
+    vec3 c = field(p + (curl * 0.38 + fold * 0.42) * u_tex * min(u_pattern, 1.6));
     float haze = smoothstep(-0.22, 0.24, fold.x + curl.y * 0.6);
     return mix(c, mix(u_pal[0], c, haze), min(0.72 * u_tex, 1.0));
 
 #elif SURFACE == 2 // liquid metal: reflections bunch up where the surface bends
     float h[3];
     for (int i = 0; i < 3; i++) {
-        vec2 a = p + 0.012 * vec2(i == 1, i == 2);
-        vec2 q = a * 1.5 / u_size + drift(3.0);
+        vec2 a = p + 0.012 * u_pattern * vec2(i == 1, i == 2);
+        vec2 q = a * 1.5 / (u_size * u_pattern) + drift(3.0);
         q += 0.55 * u_tex * vec2(sin(q.y * 2.1 + u_phase * 0.20), cos(q.x * 2.4 - u_phase * 0.15));
         h[i] = noise(q * 1.2) + 0.35 * noise(q * 2.3 + 4.0);
     }
@@ -233,12 +234,12 @@ vec3 surface(vec2 px, vec2 p, float scale) {
     return c;
 
 #elif SURFACE == 8 // silk
-    vec2 q = turn(p, 0.7) * 1.5 / u_size;
+    vec2 q = turn(p, 0.7) * 1.5 / (u_size * u_pattern);
     q += 0.32 * vec2(sin(q.y * 2.3 + u_phase * 0.20), sin(q.x * 1.9 - u_phase * 0.25));
     q += 0.18 * vec2(sin(q.y * 4.1 - u_phase * 0.15 + 1.0), sin(q.x * 3.7 + u_phase * 0.20));
     float a = q.x * 6.5 + 1.8 * sin(q.y * 1.7);
     float fold = 0.5 + 0.5 * sin(a);
-    vec3 c = field(p + vec2(cos(a), sin(a * 0.7)) * 0.055 * u_tex);
+    vec3 c = field(p + vec2(cos(a), sin(a * 0.7)) * 0.055 * u_tex * min(u_pattern, 1.6));
     float weave = 0.5 + 0.5 * sin(dot(px, vec2(0.8, 0.6)) / (0.9 * u_unit));
     c *= mix(1.0, 0.50 + 0.66 * fold * fold * (3.0 - 2.0 * fold), min(u_tex, 1.6) * 0.8);
     c.x += (0.13 * pow(fold, 9.0) + 0.012 * (weave - 0.5)) * u_tex * (0.25 + c.x);

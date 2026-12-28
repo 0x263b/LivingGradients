@@ -183,6 +183,7 @@ internal class GradientThread(context: Context) : SharedPreferences.OnSharedPref
         for (i in look.palette.indices) look.palette[i] = toward(look.palette[i], target.palette[i])
         look.size = toward(look.size, target.size)
         look.texture = toward(look.texture, target.texture)
+        look.pattern = toward(look.pattern, target.pattern)
         speed = toward(speed, speedTarget)
     }
 

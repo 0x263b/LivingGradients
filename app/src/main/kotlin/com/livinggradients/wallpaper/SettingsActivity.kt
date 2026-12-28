@@ -199,6 +199,7 @@ class SettingsActivity : Activity(), SurfaceHolder.Callback {
                 chosen = { i -> { it.surface == i } },
                 pick = { i -> change(style.copy(surface = i)) },
             )
+            slider(R.string.size, 100, { it.pattern }) { change(style.copy(pattern = it)) }
             slider(R.string.texture, 100, { it.texture }) { change(style.copy(texture = it)) }
         }
         val scroll = object : ScrollView(this) {

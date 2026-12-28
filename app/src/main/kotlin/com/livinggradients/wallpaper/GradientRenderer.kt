@@ -32,12 +32,14 @@ internal class Look {
     var shift = 0f
     var size = 1f
     var texture = 1f
+    var pattern = 1f
     val palette = FloatArray(15)
 
     /** Takes over the amounts and colors, but not the shape and surface, which need a fade. */
     fun set(style: Style) {
         size = 2f.pow((style.size - 50) / 45f)
         texture = style.texture / 50f
+        pattern = 2f.pow((style.pattern - 50) / 30f)
         style.colors.forEachIndexed { i, color -> OkLab.fromArgb(color).copyInto(palette, i * 3) }
     }
 }
@@ -129,7 +131,8 @@ internal class GradientRenderer(private val assets: AssetManager) {
         }
         GLES30.glUseProgram(program.id)
         GLES30.glUniform2f(program["u_res"], width.toFloat(), height.toFloat())
-        GLES30.glUniform1f(program["u_unit"], unit)
+        GLES30.glUniform1f(program["u_unit"], unit * look.pattern)
+        GLES30.glUniform1f(program["u_pattern"], look.pattern)
         GLES30.glUniform1f(program["u_phase"], look.phase)
         GLES30.glUniform1f(program["u_size"], look.size)
         GLES30.glUniform1f(program["u_tex"], look.texture)
