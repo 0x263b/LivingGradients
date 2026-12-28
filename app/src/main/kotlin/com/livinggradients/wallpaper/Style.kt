@@ -52,9 +52,12 @@ internal data class Style(
     }
 
     companion object {
-        const val SHAPES = 4
+        const val SHAPES = 8
         const val SURFACES = 10
         const val CLEAN = 9
+
+        /** From this shape on, most of the screen is plain background. */
+        const val PLUME = 4
 
         /** Shuffle turns the first this many color schemes to a random hue. */
         const val TURNABLE = 4
@@ -74,6 +77,13 @@ internal data class Style(
             palette(0x3A0CA3, 0xF72585, 0x7209B7, 0x4361EE, 0x4CC9F0),
             palette(0x004E98, 0x3A6EA5, 0xC0C0C0, 0xEBEBEB, 0xFF6700),
             palette(0x463F3A, 0x8A817C, 0xBCB8B1, 0xF4F3EE, 0xE0AFA0),
+            // Light: colors on cream paper.
+            palette(0xF3ECDF, 0x10208C, 0x2B86E6, 0xEE4F3A, 0xFFC94F),
+            palette(0xF3ECDF, 0x5A7CF0, 0x3A1FA0, 0xF4452F, 0xF3A6C4),
+            palette(0xF3ECDF, 0x0F1514, 0x14677A, 0x3AA3AD, 0xF5DC6A),
+            palette(0xF3ECDF, 0xFF9D2A, 0xF0333C, 0x1E1218, 0x8A5A78),
+            palette(0xF3ECDF, 0x5468E0, 0x9DB8F0, 0xDFE06A, 0x1F7F86),
+            palette(0xF3ECDF, 0x23242A, 0x7A7A7E, 0xF6C25A, 0xF3D9AC),
         )
 
         val default = Style(family = 2, shape = 3, surface = 1, size = 50, speed = 50, texture = 50, pattern = 50, colors = families[2])

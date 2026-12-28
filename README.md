@@ -6,8 +6,8 @@ An Android live wallpaper of slow-moving gradients. Pick a color scheme, a shape
 
 ## Features
 
-- **Color:** eleven schemes: Monochromatic, Analogous, Complementary, Accent, Heritage, Carnival, Harbor, Rosewood, Neon, Varsity and Driftwood. The background and all four colors can be edited.
-- **Shape:** linear, radial, mesh or ribbon, with size and speed.
+- **Color:** 17 schemes. Six of them (Poster, Iris, Kingfisher, Poppy, Hydrangea and Honey) have a light, paper-colored background. The background and all four colors can be edited.
+- **Shape:** linear, radial, mesh, ribbon, plume, orb, cascade or swirl, with size and speed.
 - **Surface:** ribbed glass, smoke, liquid metal, halftone, dither, pixel, thread, grain, silk or clean, with pattern size and texture strength.
 - **Shuffle and Undo:** Shuffle picks a new combination, and turns the first four color schemes to a random hue. Undo goes back up to 30 shuffles.
 - **Home screen:** the gradient shifts as you swipe between pages, and system theming can follow its colors.

@@ -57,7 +57,7 @@ class GradientWallpaper : WallpaperService() {
         }
 
         override fun onSharedPreferenceChanged(p: SharedPreferences, key: String?) {
-            if (key?.startsWith(Style.COLOR) != true) return
+            if (key != "shape" && key?.startsWith(Style.COLOR) != true) return
             colorsChanged = true
             if (isVisible) reportColors()
         }
@@ -75,13 +75,20 @@ class GradientWallpaper : WallpaperService() {
         /** Lets system theming follow the gradient: its most vivid color leads. Only Android 8.1 and later call this. */
         @TargetApi(27)
         override fun onComputeColors(): WallpaperColors {
-            val colors = Style.load(prefs).colors
+            val style = Style.load(prefs)
+            val colors = style.colors
             val hsv = FloatArray(3)
             val vivid = colors.drop(1).sortedByDescending {
                 Color.colorToHSV(it, hsv)
                 hsv[1] * hsv[2]
             }
-            return WallpaperColors(Color.valueOf(vivid[0]), Color.valueOf(vivid[1]), Color.valueOf(colors[0]))
+            val first = Color.valueOf(vivid[0])
+            val second = Color.valueOf(vivid[1])
+            val background = Color.valueOf(colors[0])
+            if (Build.VERSION.SDK_INT < 31) return WallpaperColors(first, second, background)
+            // On a mostly light screen, ask the launcher for dark icon labels.
+            val light = style.shape >= Style.PLUME && OkLab.fromArgb(colors[0])[0] > 0.85f
+            return WallpaperColors(first, second, background, if (light) WallpaperColors.HINT_SUPPORTS_DARK_TEXT else 0)
         }
 
         override fun onDestroy() {

@@ -17,12 +17,22 @@
         <item>Neon</item>
         <item>Varsity</item>
         <item>Driftwood</item>
+        <item>Poster</item>
+        <item>Iris</item>
+        <item>Kingfisher</item>
+        <item>Poppy</item>
+        <item>Hydrangea</item>
+        <item>Honey</item>
     </string-array>
     <string-array name="shapes">
         <item>Linear</item>
         <item>Radial</item>
         <item>Mesh</item>
         <item>Ribbon</item>
+        <item>Plume</item>
+        <item>Orb</item>
+        <item>Cascade</item>
+        <item>Swirl</item>
     </string-array>
     <string-array name="surfaces">
         <item>Ribbed glass</item>

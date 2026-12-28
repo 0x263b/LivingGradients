@@ -117,7 +117,7 @@ vec3 field(vec2 p) {
     }
     return sum / total;
 
-#else // ribbon: three folded strips, back to front, each sharp on one edge and fading on the other
+#elif SHAPE == 3 // ribbon: three folded strips, back to front, each sharp on one edge and fading on the other
     p = turn(p, -0.95);
     vec3 c = u_pal[0];
     float shade = 0.55 * (1.0 - 0.85 * smoothstep(0.35, 0.85, c.x)); // a bright background needs less shadow
@@ -134,10 +134,64 @@ vec3 field(vec2 p) {
         c = mix(c, strip, cover);
     }
     return c;
+
+#elif SHAPE == 4 // plume: enters wide from one side and tapers away
+    p = turn(p, 0.62);
+    float bend = 0.15 * sin(p.x * 4.4 + u_phase * 0.25 + 0.6) + 0.05 * sin(p.x * 7.3 - u_phase * 0.35);
+    float slope = 0.66 * cos(p.x * 4.4 + u_phase * 0.25 + 0.6) + 0.365 * cos(p.x * 7.3 - u_phase * 0.35);
+    float along = smoothstep(-0.70, 0.42, p.x);
+    float d = (p.y - 0.06 - bend) / sqrt(1.0 + slope * slope);
+    float w = mix(0.36, 0.15, along) * (d > 0.0 ? 1.0 + 0.45 * wave(0.20, 1.0) * along + 0.3 * along : 0.80);
+    float e = abs(d) / w;
+    float cover = exp(-pow(e, 2.6) * 1.5) * (1.0 - smoothstep(0.26, 0.62, p.x + d * 0.5));
+    return mix(u_pal[0], ramp(along * 0.86 + 0.36 * min(e, 1.2) * (1.0 - along) + 0.16 * along * d / w), cover);
+
+#elif SHAPE == 5 // orb: a soft ball, lit along its lower rim and falling into shade on the far side
+    vec2 center = vec2(0.13 + 0.05 * wave(0.20, 0.0), 0.16 + 0.07 * wave(0.25, 2.0));
+    vec2 d = (p - center) / 0.55;
+    float r = length(d);
+    float turnAngle = 0.35 * wave(0.15, 0.0);
+    vec2 to = turn(d, turnAngle);
+    float low = smoothstep(0.55, -0.9, to.y + to.x * 0.45);
+    float blur = mix(0.42, 0.10, low);
+    float cover = 1.0 - smoothstep(1.0 - blur, 1.0 + blur * 0.8, r);
+    float across = to.x * 0.40 + to.y * 0.12 + 0.36;
+    vec3 c = ramp(0.72 - across * 0.95);
+    float rim = smoothstep(0.52, 1.02, r) * smoothstep(0.75, -0.55, to.x * 0.8 + to.y * 0.55);
+    c = mix(c, u_pal[4], rim * 0.92);
+    return mix(u_pal[0], c, cover);
+
+#elif SHAPE == 6 // cascade: a broad fall whose crisp edge switches sides at every bend
+    float k = p.y * 3.5 + u_phase * 0.25;
+    float sway = 0.17 * sin(k) + 0.03 * sin(p.y * 6.3 - u_phase * 0.30);
+    float slope = 0.595 * cos(k) + 0.19 * cos(p.y * 6.3 - u_phase * 0.30);
+    float d = (p.x - sway) / sqrt(1.0 + slope * slope);
+    float side = 0.5 + 0.5 * sin(k + 0.5);
+    float w = d > 0.0 ? mix(0.36, 0.07, side) : mix(0.07, 0.36, side);
+    float e = abs(d) / w;
+    float cover = exp(-pow(e, mix(3.2, 1.7, smoothstep(0.07, 0.36, w)))) * smoothstep(-0.98, -0.42, p.y);
+    float along = smoothstep(1.0, -0.75, p.y);
+    float across = clamp(d / 0.32 + 0.5, 0.0, 1.0);
+    return mix(u_pal[0], ramp(along * 0.95 + (across - 0.5) * 0.62), cover);
+
+#else // swirl: one long arm winding in, crisp inside and soft outside
+    vec2 d = p - vec2(0.03 * wave(0.20, 0.0), 0.04 + 0.05 * wave(0.25, 1.0));
+    float r = length(d);
+    float a = atan(d.y, d.x);
+    float wind = 2.9 * log(r + 0.03);
+    float u = fract((a - wind - u_phase * 0.15) / TAU);
+    float edge = 0.03 + 0.012 / (r + 0.03);
+    float cover = smoothstep(0.0, edge, u) * exp(-pow(u / 0.52, 3.0));
+    cover *= smoothstep(0.02, 0.13, r) * (1.0 - smoothstep(0.50, 0.98, r));
+    float t = 0.5 + 0.5 * sin(a + wind * 0.5 + 0.8 - u_phase * 0.10);
+    return mix(u_pal[0], ramp(t * 0.85 + u * 0.35), cover);
 #endif
 }
 
 // ---- surfaces: what the gradient is made of
+
+/** 1 on a light, paper-like background, 0 on a dark one. */
+float paper() { return smoothstep(0.75, 0.90, u_pal[0].x); }
 
 /** A slow circular drift, for noise that has to move but also has to loop. */
 vec2 drift(float radius) { return radius * vec2(cos(u_phase * 0.05), sin(u_phase * 0.05)); }
@@ -197,7 +251,9 @@ vec3 surface(vec2 px, vec2 p, float scale) {
     int rank = ((x & 1) << 5) | ((y & 1) << 4) | ((x & 2) << 2) | ((y & 2) << 1) | ((x & 4) >> 1) | ((y & 4) >> 2);
     float limit = (float(rank) + 0.5) / 64.0;
     // Nudge the color toward dark or light by the pattern, then snap to the closest palette color.
-    vec3 nudged = c + vec3(0.34, 0.10, 0.10) * (limit - 0.5);
+    // Plain paper gets no nudge, or it would pick up specks of the nearest color.
+    float nudge = mix(1.0, smoothstep(0.0, 0.08, distance(c, u_pal[0])), paper());
+    vec3 nudged = c + vec3(0.34, 0.10, 0.10) * (limit - 0.5) * nudge;
     vec3 dithered = u_pal[0];
     for (int i = 1; i < 5; i++) if (distance(nudged, u_pal[i]) < distance(nudged, dithered)) dithered = u_pal[i];
     return mix(c, dithered, min(u_tex, 1.0));
@@ -241,7 +297,8 @@ vec3 surface(vec2 px, vec2 p, float scale) {
     float fold = 0.5 + 0.5 * sin(a);
     vec3 c = field(p + vec2(cos(a), sin(a * 0.7)) * 0.055 * u_tex * min(u_pattern, 1.6));
     float weave = 0.5 + 0.5 * sin(dot(px, vec2(0.8, 0.6)) / (0.9 * u_unit));
-    c *= mix(1.0, 0.50 + 0.66 * fold * fold * (3.0 - 2.0 * fold), min(u_tex, 1.6) * 0.8);
+    float dim = mix(0.50, 0.86, paper()); // folds in paper cast lighter shadows
+    c *= mix(1.0, dim + (1.16 - dim) * fold * fold * (3.0 - 2.0 * fold), min(u_tex, 1.6) * 0.8);
     c.x += (0.13 * pow(fold, 9.0) + 0.012 * (weave - 0.5)) * u_tex * (0.25 + c.x);
     return c;
 
